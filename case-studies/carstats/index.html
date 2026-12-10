@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Case study: from Looker Studio to native dashboards on carstats.ie | YeS Analytics</title>
+<meta name="description" content="How carstats.ie replaced 30 Looker Studio pages with fast native dashboards: Python, BigQuery, GitHub Actions, ECharts and Parquet in the browser, free to host and found in search.">
+<link rel="icon" href="/site-assets/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/site-assets/favicon-32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/site-assets/favicon-180.png">
+<link rel="canonical" href="https://yes-analytics.com/case-studies/carstats/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="From 30 Looker Studio pages to fast, native dashboards">
+<meta property="og:description" content="How carstats.ie replaced 30 Looker Studio pages with fast native dashboards: Python, BigQuery, GitHub Actions, ECharts and Parquet in the browser, free to host and found in search.">
+<meta property="og:url" content="https://yes-analytics.com/case-studies/carstats/">
+<meta property="og:image" content="https://yes-analytics.com/case-studies/carstats/assets/after-explore-map.webp">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg-base:#050b18; --bg-deep:#020714; --bg-end:#0a1936; --surface:#0e1930; --border:#1c2c4a;
+    --text:#edf1f8; --text-muted:#8b96ac; --blue:#2f81fe; --blue-soft:#5ea1ff; --blue-dim:rgba(47,129,254,0.14);
+    --cyan:#5eead4;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    color:var(--text); font-family:'Inter',-apple-system,BlinkMacSystemFont,sans-serif; line-height:1.65;
+    -webkit-font-smoothing:antialiased; min-height:100vh;
+    background:radial-gradient(ellipse 80% 55% at 70% 0%, var(--bg-end) 0%, var(--bg-deep) 62%);
+  }
+  a{color:var(--blue-soft); text-decoration:none;}
+  a:hover{text-decoration:underline;}
+  .wrap{max-width:1040px; margin:0 auto; padding:0 24px;}
+
+  /* top bar */
+  .top{display:flex; align-items:center; justify-content:space-between; padding:22px 0;}
+  .top a.brand{color:var(--text); font-family:'Poppins',sans-serif; font-weight:700; font-size:1.05rem;}
+  .top a.back{font-size:0.9rem; color:var(--text-muted);}
+
+  /* hero */
+  .hero{padding:36px 0 28px; display:grid; grid-template-columns:1.05fr 1fr; gap:40px; align-items:center;}
+  .eyebrow{font-family:'JetBrains Mono',monospace; font-size:0.72rem; letter-spacing:0.18em; text-transform:uppercase;
+    color:var(--cyan); display:flex; align-items:center; gap:10px; margin-bottom:18px;}
+  .eyebrow::before{content:''; width:20px; height:1px; background:var(--cyan);}
+  h1{font-family:'Poppins',sans-serif; font-weight:700; font-size:clamp(2rem,4.6vw,3.1rem); line-height:1.15; margin-bottom:16px;}
+  h1 .accent{color:var(--blue-soft);}
+  .lead{color:var(--text-muted); font-size:1.08rem; max-width:520px; margin-bottom:26px;}
+  .cta-row{display:flex; flex-wrap:wrap; gap:12px; align-items:center;}
+  .btn{display:inline-block; padding:14px 22px; border-radius:10px; font-weight:600; font-size:1rem; border:1px solid transparent;
+    transition:transform .15s ease, box-shadow .2s ease, background .2s ease;}
+  .btn-primary{background:var(--blue); color:#fff;}
+  .btn-primary:hover{transform:translateY(-1px); box-shadow:0 10px 24px rgba(47,129,254,0.32); text-decoration:none;}
+  .btn-primary.is-soon{background:var(--surface); border-color:var(--border); color:var(--text-muted); cursor:default; pointer-events:none;}
+  .btn-ghost{border-color:var(--border); color:var(--text);}
+  .btn-ghost:hover{background:var(--blue-dim); text-decoration:none;}
+  .assure{margin-top:16px; font-size:0.86rem; color:var(--text-muted);}
+  .shot{border-radius:16px; border:1px solid var(--border); overflow:hidden; box-shadow:0 30px 60px rgba(0,0,0,0.45);}
+  .shot img{display:block; width:100%; height:auto;}
+
+  /* sections */
+  section{padding:46px 0 6px;}
+  h2{font-family:'Poppins',sans-serif; font-weight:700; font-size:1.55rem; line-height:1.25; margin-bottom:8px;}
+  .sub{color:var(--text-muted); margin-bottom:26px; max-width:620px;}
+  .cards{display:grid; grid-template-columns:repeat(3,1fr); gap:16px;}
+  .card{background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:22px;}
+  .card h3{font-family:'Poppins',sans-serif; font-size:1.02rem; margin-bottom:6px;}
+  .card p{color:var(--text-muted); font-size:0.94rem;}
+  .shots{display:grid; grid-template-columns:repeat(2,1fr); gap:16px; margin-top:6px;}
+  .steps{counter-reset:s; display:grid; gap:12px; list-style:none;}
+  .steps li{counter-increment:s; background:var(--surface); border:1px solid var(--border); border-radius:12px;
+    padding:16px 18px 16px 58px; position:relative; color:#c9d2e3;}
+  .steps li::before{content:counter(s); position:absolute; left:16px; top:14px; width:28px; height:28px; border-radius:50%;
+    background:var(--blue-dim); border:1px solid var(--blue); color:#fff; display:grid; place-items:center;
+    font-family:'JetBrains Mono',monospace; font-size:0.85rem;}
+  a:not([href]){color:inherit; cursor:inherit; text-decoration:none;}
+  kbd{display:inline-block; padding:0 7px; border-radius:6px; border:1px solid var(--border); background:#091226;
+    font:500 0.88em 'JetBrains Mono',monospace; color:var(--cyan);}
+  code{font-family:'JetBrains Mono',monospace; font-size:0.88em; color:var(--cyan);}
+  .note{padding:18px 20px; border-radius:12px; background:rgba(47,129,254,0.06); border:1px solid rgba(47,129,254,0.2);
+    color:var(--text-muted); font-size:0.94rem;}
+  .note strong{color:var(--text);}
+  details{background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:14px 18px; margin-bottom:10px;}
+  summary{cursor:pointer; font-weight:600; list-style:none;}
+  summary::-webkit-details-marker{display:none;}
+  summary::after{content:'+'; float:right; color:var(--blue-soft);}
+  details[open] summary::after{content:'\2212';}
+  details p{margin-top:10px; color:var(--text-muted); font-size:0.95rem;}
+  footer{margin-top:60px; padding:24px 0 48px; border-top:1px solid var(--border); font-size:0.85rem; color:var(--text-muted);
+    display:flex; flex-wrap:wrap; gap:14px; justify-content:space-between;}
+
+  @media (max-width:860px){
+    .hero{grid-template-columns:1fr; gap:28px; padding-top:20px;}
+    .cards{grid-template-columns:1fr;}
+    .shots{grid-template-columns:1fr;}
+  }
+  @media (max-width:520px){ .wrap{padding:0 16px;} .btn{width:100%; text-align:center;} .cta-row{flex-direction:column; align-items:stretch;} }
+  /* ---------- NAV ---------- */
+  header.site-nav{
+    position:fixed; top:0; left:0; right:0; z-index:50;
+    background:rgba(5,11,24,0.72);
+    backdrop-filter:blur(10px);
+    border-bottom:1px solid rgba(28,44,74,0.6);
+  }
+  .site-nav nav{
+    max-width:1160px; margin:0 auto; padding:16px 32px;
+    display:flex; align-items:center; justify-content:space-between;
+  }
+  .logo-mark{display:flex; align-items:center;}
+  .logo-mark img{display:block; width:auto;}
+  .nav-links{display:flex; align-items:center; gap:36px;}
+  .nav-links a{
+    font-size:0.9rem; color:var(--text-muted); transition:color .2s ease;
+  }
+  .nav-links a:hover, .nav-links a:focus-visible{color:var(--text);}
+  .nav-cta{
+    padding:9px 18px; border:1px solid var(--blue); border-radius:6px;
+    font-size:0.85rem; color:var(--blue-soft) !important; transition:all .2s ease;
+  }
+  .nav-cta:hover, .nav-cta:focus-visible{background:var(--blue-dim); color:#fff !important;}
+
+  .nav-toggle{display:none; background:none; border:none; color:var(--text); font-size:1.4rem; cursor:pointer;}
+
+  /* ---------- NAV DROPDOWN ---------- */
+  .nav-dropdown{position:relative;}
+  .nav-dropdown-toggle{
+    display:flex; align-items:center; gap:5px; background:none; border:none; cursor:pointer;
+    font-size:0.9rem; color:var(--text-muted); font-family:'Inter', sans-serif; padding:0;
+    transition:color .2s ease;
+  }
+  .nav-dropdown-toggle:hover, .nav-dropdown-toggle:focus-visible, .nav-dropdown.open .nav-dropdown-toggle{color:var(--text);}
+  .nav-dropdown-toggle svg{width:12px; height:12px; stroke:currentColor; transition:transform .2s ease;}
+  .nav-dropdown.open .nav-dropdown-toggle svg{transform:rotate(180deg);}
+  .nav-dropdown-menu{
+    position:absolute; top:100%; left:50%; transform:translateX(-50%) translateY(-8px);
+    min-width:220px; background:var(--surface); border:1px solid var(--border); border-radius:12px;
+    box-shadow:0 20px 45px rgba(0,0,0,0.4); padding:8px; margin-top:14px; opacity:0; pointer-events:none;
+    transition:opacity .18s ease, transform .18s ease; z-index:60;
+  }
+  .nav-dropdown-menu::before{
+    content:''; position:absolute; left:0; right:0; top:-14px; height:14px; background:transparent;
+    pointer-events:auto;
+  }
+  .nav-dropdown:hover .nav-dropdown-menu,
+  .nav-dropdown.open .nav-dropdown-menu{
+    opacity:1; pointer-events:auto; transform:translateX(-50%) translateY(0);
+  }
+  .nav-dropdown-menu a{
+    display:flex; flex-direction:column; gap:2px; padding:10px 12px; border-radius:8px;
+    color:var(--text); font-size:0.88rem; transition:background .15s ease;
+  }
+  .nav-dropdown-menu a:hover, .nav-dropdown-menu a:focus-visible{background:var(--blue-dim);}
+  .nav-dropdown-menu a span.tool-desc{font-size:0.76rem; color:var(--text-muted); font-weight:400;}
+  .nav-dropdown-menu .menu-group{display:block; padding:10px 12px 4px; font-size:0.68rem; letter-spacing:0.12em; text-transform:uppercase; color:var(--text-muted); font-weight:600;}
+  .nav-dropdown-menu .menu-group:not(:first-child){margin-top:4px; border-top:1px solid var(--border); padding-top:12px;}
+  @media (max-width:860px){ .nav-dropdown:hover .nav-dropdown-menu, .nav-dropdown.open .nav-dropdown-menu{transform:none;} }
+  @media (max-width:860px){
+    .nav-dropdown-menu{
+      position:static; transform:none; box-shadow:none; border:none; background:transparent;
+      padding:4px 0 4px 14px; display:none; opacity:1; min-width:0;
+    }
+    .nav-dropdown.open .nav-dropdown-menu{display:flex; flex-direction:column;}
+    .nav-dropdown-toggle{width:100%; justify-content:space-between; padding:2px 0;}
+  }
+  @media (max-width:860px){
+    .nav-links{display:none; position:fixed; top:64px; left:0; right:0; background:var(--bg-deep); flex-direction:column; align-items:flex-start; padding:24px 32px; border-bottom:1px solid var(--border); gap:20px;}
+    .nav-links.open{display:flex;}
+    .nav-toggle{display:block;}
+  }
+  .feedback{margin-top:40px; padding:26px 24px; border-radius:14px; border:1px solid var(--border); background:var(--surface); text-align:center;}
+  .feedback h2{margin:0 0 6px; font-size:1.15rem;}
+  .feedback > p{margin:0 auto 16px; color:var(--text-muted); font-size:0.92rem; max-width:560px;}
+  .feedback form{max-width:640px; margin:0 auto; text-align:left;}
+  .feedback textarea{width:100%; min-height:96px; resize:vertical; padding:12px 14px; border-radius:10px; border:1px solid var(--border);
+    background:var(--bg-deep); color:var(--text); font:inherit; font-size:0.95rem; outline:none;}
+  .feedback textarea:focus, .feedback input[type=email]:focus{border-color:var(--blue);}
+  .feedback .fbrow{display:flex; gap:10px; margin-top:10px; flex-wrap:wrap;}
+  .feedback input[type=email]{flex:1 1 240px; min-width:0; padding:12px 14px; border-radius:10px; border:1px solid var(--border);
+    background:var(--bg-deep); color:var(--text); font:inherit; font-size:0.95rem; outline:none;}
+  .feedback button{flex:0 0 auto; padding:12px 22px; border-radius:10px; border:none; background:var(--blue); color:#fff; cursor:pointer; font:inherit; font-weight:600; font-size:0.95rem;}
+  .feedback button:disabled{opacity:.6; cursor:default;}
+  .feedback .fbmsg{margin-top:10px; min-height:1.3em; font-size:0.9rem; color:var(--cyan); text-align:center;}
+  .feedback .fbmsg.err{color:#f59e8b;}
+  .feedback .fbnote{margin-top:6px; font-size:0.78rem; color:var(--text-muted); text-align:center;}
+  .feedback .hp{position:absolute; left:-9999px; width:1px; height:1px; opacity:0;}
+  .vh{position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap;}
+  .site-nav a:hover{text-decoration:none;}
+  .nav-dropdown-menu a[aria-current="page"]{background:var(--blue-dim);}
+  body{padding-top:68px;}
+
+  .stats{display:grid; grid-template-columns:repeat(4,1fr); gap:16px;}
+  .stat{background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:20px;}
+  .stat .num{font-family:'Poppins',sans-serif; font-weight:700; font-size:1.7rem; color:var(--blue-soft); line-height:1.2;}
+  .stat .label{color:var(--text-muted); font-size:0.9rem; margin-top:6px;}
+  .steps li strong{color:var(--text);}
+  .shots figure{margin:0;}
+  .shots.four{grid-template-columns:repeat(4,1fr);}
+  .cards.two{grid-template-columns:repeat(2,1fr);}
+  .tags{display:flex; flex-wrap:wrap; gap:8px;}
+  .tag{font-family:'JetBrains Mono',monospace; font-size:0.78rem; padding:6px 12px; border-radius:999px; border:1px solid var(--border); background:var(--surface); color:#c9d2e3;}
+  .note-wrap{padding-top:40px;}
+  @media (max-width:860px){ .stats{grid-template-columns:repeat(2,1fr);} .shots.four{grid-template-columns:repeat(2,1fr);} .cards.two{grid-template-columns:1fr;} }
+</style>
+<script src="/site-assets/analytics.js"></script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Article","headline":"From 30 Looker Studio pages to fast, native dashboards","about":"carstats.ie","author":{"@type":"Organization","name":"YeS Analytics","url":"https://yes-analytics.com/"},"publisher":{"@type":"Organization","name":"YeS Analytics"},"datePublished":"2026-12-10","image":"https://yes-analytics.com/case-studies/carstats/assets/after-explore-map.webp","mainEntityOfPage":"https://yes-analytics.com/case-studies/carstats/"}
+</script>
+</head>
+<body>
+<header class="site-nav">
+  <nav>
+    <a href="/" class="logo-mark"><img src="/tools/lib/yes-logo.png" alt="YeS Analytics" height="40"></a>
+    <div class="nav-links" id="navLinks">
+      <a href="/#directions">Directions</a>
+      <a href="/#work">Work</a>
+      <a href="/#about">About</a>
+      <div class="nav-dropdown" id="toolsDropdown">
+        <button class="nav-dropdown-toggle" id="toolsDropdownToggle" aria-expanded="false">
+          Free tools
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <div class="nav-dropdown-menu">
+          <span class="menu-group">Web tools</span>
+          <a href="/tools/bold-text.html">
+            Bold text generator
+            <span class="tool-desc">Write posts with bold, italic and symbols</span>
+          </a>
+          <a href="/tools/job-search/">
+            Job search launcher
+            <span class="tool-desc">Search every job site at once, newest first</span>
+          </a>
+          <span class="menu-group">Chrome extensions</span>
+          <a href="/tools/bold-text-extension/">
+            Bold and Symbols for Posts
+            <span class="tool-desc">Bold, italic and symbols on LinkedIn, X and any site</span>
+          </a>
+          <a href="/tools/job-search-extension/">
+            Job Search Launcher
+            <span class="tool-desc">Every job site in one click, from your toolbar</span>
+          </a>
+        </div>
+      </div>
+      <a href="/#contact" class="nav-cta">Get in touch</a>
+    </div>
+    <button class="nav-toggle" id="navToggle" aria-label="Toggle menu" aria-expanded="false">☰</button>
+  </nav>
+</header>
+<div class="wrap">
+  <header class="hero">
+    <div>
+      <div class="eyebrow">Case study</div>
+      <h1>From 30 Looker Studio pages to <span class="accent">fast, native dashboards</span></h1>
+      <p class="lead">How carstats.ie, a free analytics site on Irish vehicle registrations, moved off a BI tool and onto its own charts: quicker to load, easier to explore, found by search engines and free to host.</p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="https://carstats.ie/explore/" target="_blank" rel="noopener">Open the dashboards</a>
+        <a class="btn btn-ghost" href="/#contact">Talk about your data</a>
+      </div>
+      <p class="assure">Live since 2026. Updated automatically every month.</p>
+    </div>
+    <div class="shot">
+      <img src="assets/after-explore-map.webp" width="1400" height="725" alt="The carstats.ie county map with a details panel for Dublin: registrations, share of Ireland, rank, top makes and engine types">
+    </div>
+  </header>
+
+  <section>
+    <div class="stats">
+      <div class="stat"><div class="num">30 → 8</div><div class="label">Looker pages replaced by eight interactive dashboards</div></div>
+      <div class="stat"><div class="num">113</div><div class="label">Pages built and refreshed automatically</div></div>
+      <div class="stat"><div class="num">16 years</div><div class="label">Of registration data, filtered in the browser</div></div>
+      <div class="stat"><div class="num">€0</div><div class="label">Hosting cost, no server to run</div></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>The problem</h2>
+    <p class="sub">carstats.ie started on Looker Studio, embedded in a static site. It worked, but the tool set the limits.</p>
+    <div class="cards">
+      <div class="card"><h3>One report, 30 pages</h3><p>Every view was a separate page with its own filters. Moving between pages reset the context, and each page loaded a full embedded report.</p></div>
+      <div class="card"><h3>Charts nobody could find</h3><p>Embedded reports are invisible to search engines. The numbers that people search for, such as sales by make or county, never appeared in Google.</p></div>
+      <div class="card"><h3>The source changed</h3><p>In October 2026 the main data source stopped publishing car models and most filters. The site needed a new way to get, store and show the data anyway.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Before and after</h2>
+    <p class="sub">The same data, from a Looker Studio report to a native dashboard with a real county map, click-to-filter and a details panel.</p>
+    <div class="shots">
+      <figure class="shot"><img src="assets/before-looker.webp" width="1217" height="512" alt="The old Looker Studio main dashboard: KPI boxes, pie charts and a bar chart of registrations by year" loading="lazy"></figure>
+      <figure class="shot"><img src="assets/after-explore-map.webp" width="1400" height="725" alt="The new county map dashboard on carstats.ie" loading="lazy"></figure>
+    </div>
+  </section>
+
+  <section>
+    <h2>The approach</h2>
+    <p class="sub">A small, boring pipeline that runs itself, and pages that are plain HTML with the numbers in them.</p>
+    <ol class="steps">
+      <li><strong>Collect.</strong> Python scrapers read the SIMI statistics site each month, and loaders pull the CSO's annual and monthly licensing tables, including car models, through its public API. GitHub Actions runs everything on a schedule and sends a Telegram alert if a source changes.</li>
+      <li><strong>Store.</strong> Everything lands in Google BigQuery. SQL views turn year-to-date snapshots into monthly figures and check that every breakdown adds up to the official total before it is used.</li>
+      <li><strong>Export.</strong> A workflow exports compact CSV and JSON files. The full 16-year archive goes out as a Parquet file of a few megabytes.</li>
+      <li><strong>Build.</strong> Python builders write every page: the dashboards, 44 make pages, 26 county pages and the summaries, with the key figures in the HTML so search engines can read them.</li>
+      <li><strong>Show.</strong> Charts are drawn with Apache ECharts. The Explore dashboards load the Parquet archive into the browser once, so every filter answers instantly without a database behind it.</li>
+    </ol>
+  </section>
+
+  <section>
+    <h2>What was built</h2>
+    <div class="cards">
+      <div class="card"><h3>Explore</h3><p>Eight dashboards with filters for make, model, fuel, transmission and county, click-to-filter on every chart, model comparison and a link that keeps the filters.</p></div>
+      <div class="card"><h3>Topic hubs</h3><p>Electric cars, new cars versus used imports, best-selling models month by month, vans, trucks and buses, and every vehicle type from the CSO.</p></div>
+      <div class="card"><h3>Make and county pages</h3><p>70 pages with sales by year and month, engine mix, rank over time, electric share against the national average and commercial vehicles.</p></div>
+      <div class="card"><h3>Copy link and CSV</h3><p>Every chart can be downloaded as a CSV of exactly what is on screen, and every view can be shared as a link.</p></div>
+      <div class="card"><h3>Self-updating</h3><p>New data arrives on a schedule, pages rebuild and preview images refresh without anyone touching them.</p></div>
+      <div class="card"><h3>Found in search</h3><p>Every page ships its figures as text and tables. Daily clicks from Google rose from one or two to between ten and fifteen within weeks of the switch.</p></div>
+    </div>
+    <div class="shots four" style="margin-top:16px">
+      <figure class="shot"><img src="assets/by-make.webp" width="640" height="360" alt="Ranking of car makes by engine type" loading="lazy"></figure>
+      <figure class="shot"><img src="assets/monthly-trends-by-year.webp" width="640" height="360" alt="Monthly registrations compared across years" loading="lazy"></figure>
+      <figure class="shot"><img src="assets/engine-type-by-year.webp" width="640" height="360" alt="Engine type share by year" loading="lazy"></figure>
+      <figure class="shot"><img src="assets/top-10-models-by-year.webp" width="640" height="360" alt="Top models by year" loading="lazy"></figure>
+    </div>
+  </section>
+
+  <section>
+    <h2>BI tool or custom code?</h2>
+    <p class="sub">This is not an argument against BI tools. It is about picking the right one for the job.</p>
+    <div class="cards two">
+      <div class="card"><h3>A BI tool fits when</h3><p>Reports are internal, people need to build their own views without code, and access control, governance and support from a vendor matter more than look and speed.</p></div>
+      <div class="card"><h3>Custom dashboards fit when</h3><p>Data is public or customer-facing, speed and search visibility matter, the interactions are specific to the data, and the cost of licences per viewer does not make sense.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Stack</h2>
+    <div class="tags">
+      <span class="tag">Python</span><span class="tag">Google BigQuery</span><span class="tag">SQL views</span><span class="tag">GitHub Actions</span>
+      <span class="tag">Apache ECharts</span><span class="tag">Parquet in the browser</span><span class="tag">GitHub Pages</span><span class="tag">CSO PxStat API</span>
+      <span class="tag">Google Search Console</span><span class="tag">Claude as a coding partner</span>
+    </div>
+  </section>
+
+  <section class="note-wrap">
+    <div class="note"><strong>Have data that should be working harder?</strong> The same approach works for sales, operations or customer dashboards, internal or public. <a href="/#contact">Get in touch</a> or <a href="https://carstats.ie" target="_blank" rel="noopener">see carstats.ie live</a>.</div>
+  </section>
+
+  <footer>
+    <span>&copy; <span id="year"></span> YeS Analytics</span>
+    <span><a href="/#work">Back to work</a> &nbsp;&middot;&nbsp; <a href="/privacy/">Privacy</a></span>
+  </footer>
+</div>
+
+<script>
+  document.getElementById('year').textContent = new Date().getFullYear();
+// Menu: mobile toggle and Free tools dropdown, same behaviour as the main page.
+(function () {
+  const navToggle = document.getElementById('navToggle');
+  const navLinks = document.getElementById('navLinks');
+  navToggle.addEventListener('click', () => {
+    const isOpen = navLinks.classList.toggle('open');
+    navToggle.setAttribute('aria-expanded', isOpen);
+  });
+  const dd = document.getElementById('toolsDropdown');
+  const ddt = document.getElementById('toolsDropdownToggle');
+  ddt.addEventListener('click', (e) => {
+    e.stopPropagation();
+    ddt.setAttribute('aria-expanded', dd.classList.toggle('open'));
+  });
+  document.addEventListener('click', (e) => {
+    if (!dd.contains(e.target)) { dd.classList.remove('open'); ddt.setAttribute('aria-expanded', false); }
+  });
+})();
+
+</script>
+</body>
+</html>
