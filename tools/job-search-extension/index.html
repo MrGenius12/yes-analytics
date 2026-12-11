@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Job Search Launcher: free Chrome extension for job seekers | YeS Analytics</title>
+<title>Job Search Chrome Extension: LinkedIn, Indeed and more in one click | YeS Analytics</title>
 <meta name="description" content="Free Chrome extension that opens LinkedIn, Indeed, Glassdoor and local job boards with the same filters in one click, newest jobs first, grouped in one tab group.">
 <link rel="icon" href="/site-assets/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="/site-assets/favicon-32.png">
@@ -192,6 +192,77 @@
   body{padding-top:68px;}
 </style>
 <script src="/site-assets/analytics.js"></script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "SoftwareApplication",
+      "name": "Job Search Launcher",
+      "description": "Free Chrome extension that opens LinkedIn, Indeed, Glassdoor and local job boards with the same filters in one click, newest jobs first.",
+      "url": "https://yes-analytics.com/tools/job-search-extension/",
+      "applicationCategory": "BrowserApplication",
+      "operatingSystem": "Chrome",
+      "downloadUrl": "https://chromewebstore.google.com/detail/jpaekmffiijbkdleifijnibbignemhkd",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "EUR"
+      },
+      "publisher": {
+        "@type": "Organization",
+        "name": "YeS Analytics",
+        "url": "https://yes-analytics.com/"
+      }
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Is it really free?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. There is no sign-up, no ads and no paid tier."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does it collect my data?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. Your searches stay in your own browser. The extension cannot read the pages you visit. It only notices whether its own tabs finished loading, so it can reload one that failed. Read the privacy policy."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How is it different from the web version?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The web version has the same sites and filters and works on phones too. But a web page may open only one tab per click unless you allow pop-ups, and it cannot group tabs. The extension opens every site in one click, puts them in one tab group and reloads tabs that fail to load."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does it apply to jobs for me?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. It only opens the searches. You read the jobs and apply yourself, on each site, under your own account."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is it connected to LinkedIn or the other job sites?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. It is an independent free tool by YeS Analytics and is not affiliated with or endorsed by any job site listed. Questions or ideas: info@yes-analytics.com."
+          }
+        }
+      ]
+    }
+  ]
+}
+</script>
 </head>
 <body>
 <header class="site-nav">
@@ -239,7 +310,7 @@
       <h1>Every job site, <span class="accent">newest jobs first</span></h1>
       <p class="lead">Type a job title once and open LinkedIn, Indeed, Glassdoor and local job boards with the same filters, in one click. Results open in one tab group, sorted by most recent wherever the site allows.</p>
       <div class="cta-row">
-        <a id="storeBtn" class="btn btn-primary is-soon" href="#" aria-disabled="true">Coming soon to the Chrome Web Store</a>
+        <a id="storeBtn" class="btn btn-primary" href="https://chromewebstore.google.com/detail/jpaekmffiijbkdleifijnibbignemhkd?utm_source=yes-analytics&utm_medium=website&utm_campaign=extension_page" target="_blank" rel="noopener">Add to Chrome, it’s free</a>
         <a class="btn btn-ghost" href="/tools/job-search/">Try the web version</a>
       </div>
       <p class="assure">Free. No sign-up. No data collected.</p>
@@ -278,7 +349,7 @@
     <h2>How to install and use it</h2>
     <p class="sub">It takes about a minute.</p>
     <ol class="steps">
-      <li>Open the <a id="storeLink">extension page in the Chrome Web Store</a> and click <b>Add to Chrome</b>.</li>
+      <li>Open the <a id="storeLink" href="https://chromewebstore.google.com/detail/jpaekmffiijbkdleifijnibbignemhkd?utm_source=yes-analytics&utm_medium=website&utm_campaign=extension_page" target="_blank" rel="noopener">extension page in the Chrome Web Store</a> and click <b>Add to Chrome</b>.</li>
       <li>Pin it so the icon is always visible. Click the puzzle icon in Chrome's toolbar, then the pin next to <b>Job Search Launcher</b>.</li>
       <li>Click the icon, type a job title and pick a country. Add a city, how recent the jobs should be and a work type if you like.</li>
       <li>Tick the sites you want and press <b>Open</b>. Every site opens in its own tab, grouped under the name of your search. Press <b>Save search</b> to reuse it later in one click.</li>

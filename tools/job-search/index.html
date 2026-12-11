@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Job Search Launcher: search every job site at once | YeS Analytics</title>
+<title>Job Search Launcher: search LinkedIn, Indeed and every job site at once | YeS Analytics</title>
 <meta name="description" content="Free job search launcher. Type a job title once and open LinkedIn, Indeed, Glassdoor, IrishJobs, Reed, Work.ua and more with the same filters, newest jobs first.">
 <link rel="icon" href="/site-assets/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="/site-assets/favicon-32.png">
@@ -231,6 +231,76 @@
 
 </style>
 <script src="/site-assets/analytics.js"></script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "name": "Job Search Launcher",
+      "description": "Free job search launcher. Type a job title once and open LinkedIn, Indeed, Glassdoor, IrishJobs, Reed, Work.ua and more with the same filters.",
+      "url": "https://yes-analytics.com/tools/job-search/",
+      "applicationCategory": "UtilitiesApplication",
+      "operatingSystem": "Any",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "EUR"
+      },
+      "publisher": {
+        "@type": "Organization",
+        "name": "YeS Analytics",
+        "url": "https://yes-analytics.com/"
+      }
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Why does only one tab open?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "A web page may open only one new tab per click. If your browser blocks the rest, the button changes to \"Open next\" and opens one more site with each click, and a short guide shows how to allow pop-ups in your browser so that next time all sites open at once. The Chrome extension has no such limit and also puts the sites in one tab group."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can the sites open in the background?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Not from the Open button: browsers always switch to a tab that a web page opens. To open one site in the background, hold Ctrl (Cmd on a Mac) and click its Open button, or click it with the middle mouse button."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What do the yellow labels mean?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Some job sites can't apply every filter from a link. For example, Recruit Ireland has no date filter and Totaljobs' own date filter is currently broken. The label tells you which filter that site will ignore, so there are no surprises."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Do you store my searches?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. Your recent searches are kept only in your own browser (local storage) so you can reuse them. Nothing is sent to us. Clear them at any time with the ✕ next to each one."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is this tool connected to LinkedIn or the other sites?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. It is an independent free tool by YeS Analytics. It simply builds the same search links you would get by filling in each site's search form yourself."
+          }
+        }
+      ]
+    }
+  ]
+}
+</script>
 </head>
 <body>
 <header class="site-nav">
