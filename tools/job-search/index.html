@@ -203,6 +203,8 @@
   .tool .site.done .name::after{color:var(--jsl);}
   .tool .site.next{background:var(--jsl-tint); border-color:rgba(15,110,110,0.45);}
   .tool kbd{border:1px solid var(--jsl-line); border-radius:5px; padding:0 5px; background:var(--jsl-soft);}
+  .tool input.need, .tool input.need:focus{border-color:#c2410c; outline-color:#c2410c; box-shadow:0 0 0 3px rgba(194,65,12,0.15);}
+  .tool input.need::placeholder{color:#c2410c;}
   .feedback button{background:var(--jsl);}
   .feedback button:hover{background:var(--jsl-hover);}
 
@@ -683,7 +685,8 @@
     ["openAll", "openAllTop"].forEach((id) => {
       $(id).textContent = n === 1 ? "Open 1 site" : `Open ${n} sites`;
       $(id).classList.remove("stepping");
-      $(id).disabled = !ready || n === 0;
+      // Like the extension: the button stays active; without a job title, a click points to the field.
+      $(id).disabled = n === 0;
     });
     $("allSites").checked = n > 0 && n === all;
     $("allSites").indeterminate = n > 0 && n < all;
@@ -809,9 +812,19 @@
     if ($("popupHelp")) hidePopupHelp();
   }
 
+  function needKeywords() {
+    const k = $("keywords");
+    if (!k.dataset.ph) k.dataset.ph = k.placeholder;
+    k.placeholder = "Type a job title first, e.g. Data Analyst";
+    k.classList.add("need"); k.focus();
+    $("status").textContent = "Type a job title or keywords first.";
+    $("status").className = "status warn";
+    k.addEventListener("input", () => { k.classList.remove("need"); k.placeholder = k.dataset.ph; $("status").textContent = ""; $("status").className = "status"; }, { once: true });
+  }
+
   function openAll(fromId) {
     readForm();
-    if (!state.keywords) { $("keywords").focus(); return; }
+    if (!state.keywords) { needKeywords(); return; }
     const q = query();
     const stepping = queue.length > 0;
     // While stepping, a click that finds pop-ups allowed reopens the whole search.
@@ -919,14 +932,14 @@
     $("openAll").addEventListener("click", () => openAll("openAll"));
     $("copyLinks").addEventListener("click", () => {
       readForm();
-      if (!state.keywords) { $("keywords").focus(); return; }
+      if (!state.keywords) { needKeywords(); return; }
       const q = query();
       const text = sitesForCountry(state.country).filter((s) => selectedIds().includes(s.id)).map((s) => `${s.name}: ${s.build(q)}`).join("\n");
       copyText(text, "Links copied.");
     });
     $("shareSearch").addEventListener("click", () => {
       readForm();
-      if (!state.keywords) { $("keywords").focus(); return; }
+      if (!state.keywords) { needKeywords(); return; }
       copyText(shareUrl(), "Link to this search copied.");
     });
   }
