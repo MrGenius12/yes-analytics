@@ -151,6 +151,61 @@
   footer{margin-top:60px; padding:24px 0 48px; border-top:1px solid var(--border); font-size:0.85rem; color:var(--text-muted);
     display:flex; flex-wrap:wrap; gap:14px; justify-content:space-between;}
 
+  /* ---------- PRODUCT THEME: Job Search Launcher ----------
+     The site header and footer stay in the YeS Analytics style. The tool itself uses the
+     same light card and teal colours as the Chrome extension, so both look like one product. */
+  main.wrap{
+    --jsl:#0f6e6e; --jsl-hover:#0c5c5c; --jsl-ink:#10302f; --jsl-text:#1f2933; --jsl-muted:#6b7280;
+    --jsl-line:#dfe5e5; --jsl-soft:#f4f8f8; --jsl-tint:#e5f1f0;
+    --blue:var(--jsl); --blue-soft:#4fc8bd; --blue-dim:rgba(79,200,189,0.14); --cyan:#4fc8bd;
+  }
+  .product{display:flex; align-items:center; gap:12px; margin-bottom:18px;}
+  .product img{width:36px; height:36px; border-radius:9px; display:block;}
+  .product .pname{font-family:'Poppins',sans-serif; font-weight:600; font-size:1.05rem; color:var(--text);}
+  .product .by{font-size:0.82rem; color:var(--text-muted);}
+  .tool .card{background:#fff; border-color:#fff; color:var(--jsl-text); box-shadow:0 24px 50px rgba(0,0,0,0.35);}
+  .tool .card h2{color:var(--jsl-ink);}
+  .tool label{color:#374151;}
+  .tool .muted{color:var(--jsl-muted);}
+  .tool input[type=text], .tool select{background:#fff; border-color:var(--jsl-line); color:var(--jsl-text);}
+  .tool input[type=text]:focus, .tool select:focus{outline-color:var(--jsl);}
+  .tool select option{background:#fff; color:var(--jsl-text);}
+  .tool .clear{color:var(--jsl-muted);}
+  .tool .clear:hover{color:var(--jsl-text); background:var(--jsl-tint);}
+  .tool input[type=checkbox]{accent-color:var(--jsl);}
+  .tool .link{color:var(--jsl);}
+  .tool .link.danger{color:#c2410c;}
+  .tool .chip{background:var(--jsl-soft); border-color:var(--jsl-line); color:#374151;}
+  .tool .chip button.x{color:var(--jsl-muted);}
+  .tool .chip button.x:hover{color:#c2410c;}
+  .tool .group-title{color:var(--jsl-muted);}
+  .tool .site:hover{background:var(--jsl-soft); border-color:var(--jsl-line);}
+  .tool .site .name{color:var(--jsl-text);}
+  .tool .badge{background:#fbf1dc; color:#8a5a12;}
+  .tool .open-one{border-color:var(--jsl-line); color:var(--jsl-text);}
+  .tool .open-one:hover{background:var(--jsl-tint);}
+  .tool .btn-primary{background:var(--jsl); color:#fff;}
+  .tool .btn-primary:hover{background:var(--jsl-hover); box-shadow:0 10px 24px rgba(15,110,110,0.28);}
+  .tool .btn-primary.stepping{background:var(--jsl-hover);}
+  .tool .btn-ghost{border-color:var(--jsl-line); color:var(--jsl-text); background:var(--jsl-soft);}
+  .tool .btn-ghost:hover{background:var(--jsl-tint);}
+  .tool .status{color:var(--jsl-muted);}
+  .tool .status.warn{color:#a16207;}
+  .tool .hint{color:#4b5563;}
+  .tool .hint::before{border-color:var(--jsl); color:var(--jsl);}
+  .tool .popup-help{background:#fff8e8; border-color:#f0d9a6; color:#5b4a26;}
+  .tool .popup-help strong{color:#8a5a12;}
+  .tool .popup-help .how summary{color:var(--jsl);}
+  .tool .popup-help .how > div{background:var(--jsl-soft); color:#374151;}
+  .tool .popup-help .how p{color:#374151;}
+  .tool .popup-help .ext-link{color:var(--jsl-muted);}
+  .tool .popup-help a{color:var(--jsl);}
+  .tool .site.done .name::after{color:var(--jsl);}
+  .tool .site.next{background:var(--jsl-tint); border-color:rgba(15,110,110,0.45);}
+  .tool kbd{border:1px solid var(--jsl-line); border-radius:5px; padding:0 5px; background:var(--jsl-soft);}
+  .feedback button{background:var(--jsl);}
+  .feedback button:hover{background:var(--jsl-hover);}
+
   @media (max-width:860px){ .tool, .ext{grid-template-columns:1fr;} }
   @media (max-width:520px){ .wrap{padding:0 16px;} .row{grid-template-columns:1fr;} .card{padding:18px;} }
   /* ---------- NAV ---------- */
@@ -343,6 +398,10 @@
 </header>
 <main class="wrap">
   <div class="hero">
+    <div class="product">
+      <img src="assets/icon.png" width="36" height="36" alt="">
+      <div><div class="pname">Job Search Launcher</div><div class="by">by YeS Analytics</div></div>
+    </div>
     <div class="eyebrow">Free tool</div>
     <h1>One search. <span class="accent">Every job site.</span></h1>
     <p class="lead">Type a job title once and open LinkedIn, Indeed, Glassdoor and local job boards with the same filters, newest jobs first. No sign-up, nothing to install.</p>
@@ -696,7 +755,7 @@
   const popupsOk = () => { try { return localStorage.getItem(FLAG) === "1"; } catch (_) { return false; } };
   const setPopupsOk = (v) => { try { v ? localStorage.setItem(FLAG, "1") : localStorage.removeItem(FLAG); } catch (_) {} };
 
-  const BLOCK_ICON = '<svg class="blk-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="15" rx="2" fill="none" stroke="#c9d2e3" stroke-width="1.8"/><path d="M3 8h18" stroke="#c9d2e3" stroke-width="1.8"/><circle cx="17.5" cy="16.5" r="5" fill="#d93025"/><path d="M15.6 14.6l3.8 3.8M19.4 14.6l-3.8 3.8" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/></svg>';
+  const BLOCK_ICON = '<svg class="blk-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="15" rx="2" fill="none" stroke="#6b7280" stroke-width="1.8"/><path d="M3 8h18" stroke="#6b7280" stroke-width="1.8"/><circle cx="17.5" cy="16.5" r="5" fill="#d93025"/><path d="M15.6 14.6l3.8 3.8M19.4 14.6l-3.8 3.8" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/></svg>';
   function browserHelp() {
     const ua = navigator.userAgent;
     if (/Edg\//.test(ua)) return ["Edge", `<p>1. Click the ${BLOCK_ICON} pop-up icon at the right end of the address bar.</p><p>2. Choose <b>Always allow pop-ups and redirects from yes-analytics.com</b>, then <b>Done</b>.</p><p>3. Press the Open button again.</p>`];
